@@ -1,0 +1,51 @@
+{
+    "name": "faustinopsy/tonbooks",
+    "description": "Mini-loja de ebooks com pagamento TON — app de demonstração do SDK faustinopsy/ton-php",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Faustino",
+            "homepage": "https://faustinopsy.com.br"
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "slim/slim": "^4.13",
+        "slim/psr7": "^1.6",
+        "php-di/php-di": "^7.0",
+        "faustinopsy/ton-php": "*@dev",
+        "phpmailer/phpmailer": "^6.9",
+        "endroid/qr-code": "^5.0",
+        "vlucas/phpdotenv": "^5.6",
+        "monolog/monolog": "^3.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../sdk"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "TonBooks\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "TonBooks\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "migrate": "php bin/migrate.php",
+        "test-domain": "php bin/test-domain.php",
+        "test-sdk": "php bin/test-sdk.php",
+        "start": "php -S localhost:8080 -t public",
+        "test": "vendor/bin/phpunit"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

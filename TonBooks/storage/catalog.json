@@ -1,0 +1,61 @@
+[
+    {
+        "id": "mastering-ton-dev",
+        "title": "Mastering TON Development",
+        "subtitle": "Do zero ao smart contract",
+        "description": "Guia completo para desenvolvedores PHP aprenderem blockchain TON. Desde conceitos básicos até transações reais na testnet.",
+        "price_usd": 1,
+        "pages": 320,
+        "file": "mastering-ton-dev.pdf",
+        "cover_color": "#0088cc",
+        "topics": [
+            "TON",
+            "Blockchain",
+            "PHP",
+            "Smart Contracts"
+        ]
+    },
+    {
+        "id": "php-sdk-internals",
+        "title": "PHP SDK Internals",
+        "subtitle": "Arquitetura de SDKs modernos",
+        "description": "Aprenda a criar SDKs PHP profissionais com SOLID, PSR-12, PHPStan level 8 e 100% de cobertura de testes.",
+        "price_usd": 0.1,
+        "pages": 210,
+        "file": "php-sdk-internals.pdf",
+        "cover_color": "#7c3aed",
+        "topics": [
+            "PHP 8.2",
+            "SOLID",
+            "TDD",
+            "PHPStan"
+        ]
+    },
+    {
+        "id": "web3-payments-php",
+        "title": "Web3 Payments with PHP",
+        "subtitle": "Integrando criptomoedas no seu projeto",
+        "description": "Implemente pagamentos em TON, Ethereum e outras redes diretamente no seu backend PHP sem depender de gateways de terceiros.",
+        "price_usd": 0.04,
+        "pages": 280,
+        "file": "web3-payments-php.pdf",
+        "cover_color": "#059669",
+        "topics": [
+            "Web3",
+            "Pagamentos",
+            "TON",
+            "DeFi"
+        ]
+    },
+    {
+        "id": "xxxxx",
+        "title": "xxxxx",
+        "subtitle": "xxxxxxxxxx",
+        "description": "xxxxxxxxxxx",
+        "price_usd": 0.5,
+        "pages": 100,
+        "file": "xxxxxxxxxxxxx",
+        "cover_color": "#0088cc",
+        "topics": []
+    }
+]

@@ -1,0 +1,10 @@
+# Redireciona todo tráfego da raiz para TonBooks/public
+RewriteEngine On
+
+# Permite acesso direto à pasta sdk (requisições PHP internas via include/require não passam aqui,
+# mas garante que chamadas HTTP diretas ao sdk sejam bloqueadas por padrão)
+RewriteRule ^sdk/ - [L]
+
+# Redireciona tudo o mais para TonBooks/public
+RewriteCond %{REQUEST_URI} !^/TonBooks/public/
+RewriteRule ^(.*)$ /TonBooks/public/$1 [L]

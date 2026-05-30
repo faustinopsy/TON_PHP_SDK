@@ -1,0 +1,9 @@
+# Front controller — todas as requisições passam pelo index.php
+RewriteEngine On
+
+# Serve arquivos e diretórios existentes diretamente (css, js, imagens)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Roteia tudo para o index.php
+RewriteRule ^ index.php [L]

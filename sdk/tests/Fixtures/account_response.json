@@ -1,0 +1,13 @@
+{
+    "ok": true,
+    "result": {
+        "balance": "2000000000",
+        "state": "active",
+        "code": "te6ccgEBAQEAAgAAAA==",
+        "data": "te6ccgEBAQEAAgAAAA==",
+        "last_transaction_id": {
+            "lt": "12345678",
+            "hash": "abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890"
+        }
+    }
+}

@@ -1,0 +1,24 @@
+# Protege arquivos sensíveis e redireciona para public/
+RewriteEngine On
+
+# Bloqueia acesso direto ao .env
+<Files ".env">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Bloqueia acesso a arquivos de configuração e internos
+<FilesMatch "\.(env|json|lock|md|neon|xml|yml|yaml)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Bloqueia acesso às pastas internas
+RewriteRule ^(app|bin|database|storage|vendor)(/|$) - [F,L]
+
+# Permite acesso ao sdk (pasta irmã, acessada via PHP — sem redirecionamento necessário aqui)
+# O PHP acessa sdk/ por caminho absoluto no filesystem, não via HTTP
+
+# Redireciona tudo para public/
+RewriteCond %{REQUEST_URI} !^/TonBooks/public/
+RewriteRule ^(.*)$ /TonBooks/public/$1 [L]
