@@ -98,6 +98,180 @@ php -S localhost:8080 -t public/
 - Quando o SDK for publicado, trocar `"url": "../sdk"` por `"^1.0"` é a
   única mudança necessária no `composer.json` da loja.
 
+---
+
+## Como usar o SDK em outro projeto PHP
+
+O `TonBooks` serve de referência de integração. O padrão que ele usa pode ser
+replicado em qualquer projeto PHP em três passos.
+
+### 1. Referenciar o SDK via Composer
+
+Enquanto o pacote não está no Packagist, declare o caminho local no `composer.json`
+do seu projeto:
+
+```json
+{
+    "repositories": [
+        { "type": "path", "url": "../sdk" }
+    ],
+    "require": {
+        "faustinopsy/ton-php": "*@dev"
+    }
+}
+```
+
+Depois rode:
+
+```bash
+composer install
+```
+
+O Composer vai criar um **junction/symlink** apontando `vendor/faustinopsy/ton-php/`
+para a pasta `sdk/`. Isso significa que qualquer mudança no SDK reflete
+imediatamente no seu projeto sem precisar rodar `composer update`.
+
+> Quando o SDK estiver publicado no Packagist, basta trocar `"url": "../sdk"` por
+> `"^1.0"` no `require` — o restante do código não muda.
+
+### 2. Criar um Service que encapsula o TonClient
+
+O padrão usado pelo TonBooks é criar uma classe de serviço que encapsula toda
+a comunicação com a blockchain. O resto da aplicação só fala com essa classe,
+nunca diretamente com o SDK.
+
+```php
+<?php
+// src/Services/TonService.php
+
+use Ton\Config\Network;
+use Ton\Config\TonConfig;
+use Ton\TonClient;
+
+final class TonService
+{
+    private TonClient $client;
+
+    public function __construct()
+    {
+        $network = Network::from($_ENV['TON_NETWORK'] ?? 'testnet');
+
+        $apiKey = $network === Network::TESTNET
+            ? ($_ENV['TONCENTER_API_KEY_TESTNET'] ?? '')
+            : ($_ENV['TONCENTER_API_KEY_MAINNET'] ?? '');
+
+        $config = new TonConfig(
+            apiKey:  $apiKey,
+            network: $network,
+            timeout: 15,
+        );
+
+        $this->client = new TonClient($config);
+    }
+
+    public function getBalance(string $address): float
+    {
+        return $this->client->accounts()->getBalanceTon($address);
+    }
+
+    public function getIncomingTransactions(string $address, int $limit = 50): array
+    {
+        return $this->client->transactions()->getIncoming($address, limit: $limit);
+    }
+
+    public function getTonPrice(): float
+    {
+        return $this->client->chain()->getTonPrice();
+    }
+}
+```
+
+O `TonClient` aceita uma string de API key (usa testnet por padrão), um
+`TonConfig` completo, ou `TonConfig::fromEnv()` que lê tudo do `.env`:
+
+```php
+// Forma mínima — testnet, só leitura
+$ton = new TonClient('SUA_API_KEY');
+
+// Forma completa — mainnet com timeout customizado
+$config = new TonConfig(
+    apiKey:  'SUA_API_KEY',
+    network: Network::MAINNET,
+    timeout: 15,
+    debug:   false,
+);
+$ton = new TonClient($config);
+
+// A partir do .env (requer vlucas/phpdotenv)
+$ton = new TonClient(TonConfig::fromEnv());
+```
+
+### 3. Usar o serviço nos seus controllers
+
+```php
+// Consultar saldo
+$balance = $tonService->getBalance('EQAbCd...');
+
+// Listar transações recebidas e filtrar por comentário de pedido
+$txs = $tonService->getIncomingTransactions($storeAddress, limit: 50);
+foreach ($txs as $tx) {
+    if ($tx->comment === 'ORD-00042') {
+        // pagamento encontrado — $tx->amount contém o valor em TON
+    }
+}
+
+// Converter preço em USD para TON
+$priceUsd = 9.90;
+$tonPrice  = $tonService->getTonPrice();   // cotação atual via CoinGecko
+$amountTon = round($priceUsd / $tonPrice, 4);
+```
+
+O arquivo completo de referência é
+[TonBooks/app/Services/TonService.php](TonBooks/app/Services/TonService.php) —
+ele cobre saldo, transações, validação de endereço, conversão USD→TON, URL do
+explorer e acesso direto ao `TonClient` para uso avançado.
+
+---
+
+## Deploy em hospedagem compartilhada (sem acesso SSH ao Composer)
+
+O Composer cria um **junction** (Windows) ou **symlink** (Linux) em
+`vendor/faustinopsy/ton-php/` apontando para `../sdk`. Em hospedagens
+compartilhadas esse link não existe após o upload — o servidor não consegue
+resolver o caminho relativo e lança `Class "Ton\Config\Network" not found`.
+
+O script [scripts/prepare-deploy.ps1](scripts/prepare-deploy.ps1) resolve isso:
+ele copia os arquivos reais do SDK para dentro do `vendor/` antes de você
+enviar os arquivos para a hospedagem.
+
+```powershell
+# Gera a pasta deploy-output/ com os arquivos prontos para upload
+.\scripts\prepare-deploy.ps1
+
+# Ou especificar um destino diferente
+.\scripts\prepare-deploy.ps1 -OutputDir C:\meu-deploy
+```
+
+O que o script faz:
+
+1. Copia `TonBooks/` integralmente para `deploy-output/TonBooks/`
+2. Detecta e remove o junction em `vendor/faustinopsy/ton-php/`
+3. Copia o conteúdo real de `sdk/` para esse lugar
+4. Remove `sdk/vendor/` e `sdk/tests/` (não necessários em produção)
+5. Remove o `.env` da saída (deve ser enviado separadamente via FTP/painel)
+
+Após rodar o script, suba via FTP:
+
+| O que enviar | Para onde na hospedagem |
+|---|---|
+| `deploy-output/TonBooks/` | `/public_html/TonBooks/` (ou equivalente) |
+| `.htaccess` da raiz do workspace | `/public_html/.htaccess` |
+| `.env` (manualmente, via FTP/painel) | `/public_html/TonBooks/.env` |
+
+> O script deve ser rodado novamente a cada deploy para garantir que o
+> `vendor/faustinopsy/ton-php/` esteja sempre atualizado com a versão atual do SDK.
+
+---
 
 # TonBooks — Guia de Configuração para Operadores
 
